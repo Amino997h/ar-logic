@@ -1,0 +1,48 @@
+name: Build AR LOGIC APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Copy APK with clean name
+        run: cp build/app/outputs/flutter-apk/app-release.apk AR-LOGIC.apk
+
+      - name: Publish direct APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "AR LOGIC v1.0.0 (Direct APK)"
+          body: |
+            Direct downloadable **APK** file for **AR LOGIC** (NOT a zip archive).
+            Tap **AR-LOGIC.apk** below to download and install directly on your Android phone.
+          files: AR-LOGIC.apk
+          make_latest: "true"
